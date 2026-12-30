@@ -1,0 +1,7 @@
+.{
+    .name = .nil,
+    .version = "0.0.1",
+    .minimum_zig_version = "0.17.1",
+    .paths = .{""},
+    .fingerprint = 0x4d33c2a59b5fb70e,
+}
