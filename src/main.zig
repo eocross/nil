@@ -31,9 +31,21 @@ pub fn main(init: process.Init) !void {
         };
     if (filename[0] == '/') {
         absolute = true;
-        file = try Dir.openFileAbsolute(io, filename, file_flags);
+        file = Dir.openFileAbsolute(io, filename, file_flags) catch |err| blk: {
+            if (err == Dir.OpenError.FileNotFound) {
+                break :blk try Dir.createFileAbsolute(io, filename, .{ .read = true });
+            } else {
+                return err;
+            }
+        };
     } else {
-        file = try Dir.cwd().openFile(io, filename, file_flags);
+        file = Dir.cwd().openFile(io, filename, file_flags) catch |err| blk: {
+            if (err == Dir.OpenError.FileNotFound) {
+                break :blk try Dir.cwd().createFile(io, filename, .{ .read = true });
+            } else {
+                return err;
+            }
+        };
     }
     var read_buffer: [512]u8 = undefined;
     var stdout_buffer: [512]u8 = undefined;
@@ -61,6 +73,11 @@ pub fn main(init: process.Init) !void {
         } else {
             try line.append(gpa, char);
         }
+    }
+
+    if (text.len == 0) {
+        const empty_arr: ArrayList = try .initCapacity(gpa, 1);
+        try text.append(gpa, empty_arr);
     }
 
     var slice: MultiArrayList.Slice = undefined;
