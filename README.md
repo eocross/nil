@@ -18,10 +18,10 @@ You can combine commands that do not require additional arguments e.g. dwq is va
 
 Example of usage:
 
-``
+```
 nil love_letter.txt
 i Ffuck you
 p
 m 0:1
 dwq
-``
+```
